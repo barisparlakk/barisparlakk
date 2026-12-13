@@ -402,34 +402,37 @@ def cashdiff():
     diff = f"M168 {paid}.5H316" + "".join(f"L{x} {y}" for x, y in reversed(price[5:])) + "Z"
     attest = "".join(f'<circle class="att" style="animation-delay:{i * 0.5:.1f}s" cx="{x}" cy="{low}" r="4" fill="{ACCENT}"/>'
                      for i, x in enumerate((216, 292)))
-    steps = [("policy", "agent-signed"), ("attest", "×2, 24 h apart"), ("pay", "the diff in USDC")]
-    pipe = ""
-    for i, (name, detail) in enumerate(steps):
-        y = 26 + i * 46
-        last = i == len(steps) - 1
-        width = text_width(f"{name}  {detail}", 12, "mono") + 26
-        pipe += (f'<rect x="364" y="{y}" width="{width:.1f}" height="28" rx="3" fill="{ACCENT if last else BG}" stroke="{ACCENT if last else RULE}"/>'
-                 + text(377, y + 18.5, name, 12, "monob", INK) + text(377 + text_width(name + "  ", 12, "monob"), y + 18.5, detail, 12, "mono", INK if last else MUTED))
-        if not last:
-            pipe += f'<path d="M378 {y + 29}V{y + 45}" stroke="{MUTED}" stroke-dasharray="2 3"/>'
+    log = [("read", "2,499 TL · match"), ("sign", "policy on-chain"), ("read", "2,199 TL · drop"),
+           ("attest", "1 of 2"), ("attest", "2 of 2 · held 24 h"), ("claim", "+300 TL → USDC")]
+    rows, keys = "", ""
+    for i, (verb, detail) in enumerate(log):
+        y = 46 + i * 19
+        last = i == len(log) - 1
+        rows += (f'<g class="l{i}">' + text(350, y, f"{i + 1:02d}", 11, "monob", MUTED)
+                 + text(374, y, verb, 11, "mono", ACCENT if last else INK)
+                 + text(428, y, detail, 11, "mono", ACCENT if last else SOFT) + "</g>")
+        keys += f".l{i}{{animation:l{i} 6s steps(1) infinite}}@keyframes l{i}{{0%{{opacity:0}}{(i + 1) * 12}%{{opacity:1}}}}"
+    cursor_x = 428 + text_width(log[-1][1] + " ", 11, "mono")
     panel = f"""
 <path d="{diff}" fill="{ACCENT}" fill-opacity=".12"/>
 <path d="M20 {paid}.5H316" stroke="{MUTED}" stroke-dasharray="4 4"/>
 {text(20, paid - 10, "paid 2,499 TL", 10.5, "mono", MUTED)}
 {text(126, 92, "dip, ignored", 10, "mono", MUTED, "middle")}
 <path d="{line}" stroke="{INK}" stroke-width="1.8"/>
-{text(242, 84, "the diff", 11, "mono", ACCENT, "middle")}
+{text(242, 84, "300 TL", 11, "mono", ACCENT, "middle")}
 {attest}
 <path d="M216 122V128H292V122" stroke="{MUTED}"/>
 {text(254, 144, "drop held 24 h", 10.5, "mono", MUTED, "middle")}
 <path d="M330.5 0V{PANEL_H}" stroke="{RULE}"/>
-{pipe}
+{text(350, 22, "AGENT · KEY 41bW…m9eS", 10, "mono", MUTED, extra='letter-spacing=".8"')}
+{rows}
+<rect class="blink" x="{cursor_x:.1f}" y="{46 + 5 * 19 - 9}" width="6" height="11" fill="{ACCENT}"/>
 """
-    css = ".att{animation:att 1.6s ease-in-out infinite}@keyframes att{50%{opacity:.35}}"
-    card("cashdiff", "VIEW 06", "cashdiff/claim", "devnet", "CashDiff", "06 · Price protection",
-         ["Pays you the difference in USDC on Solana when a price drops",
-          "after you buy. No forms: an agent watches the price for you."],
-         ["Solana", "Anchor", "TypeScript", "Supabase"], panel, css)
+    css = ".att{animation:att 1.6s ease-in-out infinite}@keyframes att{50%{opacity:.35}}" + keys
+    card("cashdiff", "VIEW 06", "cashdiff/agent", "watching", "CashDiff", "06 · Autonomous agent",
+         ["An autonomous agent with its own Solana key reads store prices,",
+          "attests drops on-chain and pays you the difference in USDC."],
+         ["AI agent", "Solana", "Anchor", "ElevenLabs"], panel, css)
 
 
 # ---------------------------------------------------------------- sections
