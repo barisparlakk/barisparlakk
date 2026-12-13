@@ -395,35 +395,41 @@ def skyguard():
          ["YOLOv8m", "ONNX", "TensorRT", "VisDrone"], panel, css)
 
 
-def notary():
-    blocks = ""
-    for i in range(4):
-        x = 316 + i * 62
-        last = i == 3
-        blocks += (f'<rect class="blk" style="animation-delay:{i * 0.4:.1f}s" x="{x}" y="58" width="44" height="44" rx="3" '
-                   f'fill="{ACCENT if last else "#16191c"}" stroke="{ACCENT if last else RULE}"/>')
+def cashdiff():
+    paid, low = 48, 108
+    price = [(20, paid), (104, paid), (118, 70), (134, 52), (156, paid), (168, low), (240, low), (252, low - 4), (264, low), (316, low)]
+    line = "M" + "L".join(f"{x} {y}" for x, y in price)
+    diff = f"M168 {paid}.5H316" + "".join(f"L{x} {y}" for x, y in reversed(price[5:])) + "Z"
+    attest = "".join(f'<circle class="att" style="animation-delay:{i * 0.5:.1f}s" cx="{x}" cy="{low}" r="4" fill="{ACCENT}"/>'
+                     for i, x in enumerate((216, 292)))
+    steps = [("policy", "agent-signed"), ("attest", "×2, 24 h apart"), ("pay", "the diff in USDC")]
+    pipe = ""
+    for i, (name, detail) in enumerate(steps):
+        y = 26 + i * 46
+        last = i == len(steps) - 1
+        width = text_width(f"{name}  {detail}", 12, "mono") + 26
+        pipe += (f'<rect x="364" y="{y}" width="{width:.1f}" height="28" rx="3" fill="{ACCENT if last else BG}" stroke="{ACCENT if last else RULE}"/>'
+                 + text(377, y + 18.5, name, 12, "monob", INK) + text(377 + text_width(name + "  ", 12, "monob"), y + 18.5, detail, 12, "mono", INK if last else MUTED))
         if not last:
-            blocks += f'<path d="M{x + 44} 80H{x + 62}" stroke="{MUTED}"/>'
-    hash_w = text_width("sha256 3f9a…e1c2", 11.5, "mono") + 22
+            pipe += f'<path d="M378 {y + 29}V{y + 45}" stroke="{MUTED}" stroke-dasharray="2 3"/>'
     panel = f"""
-<path d="M40 44H78L94 60V116H40Z" fill="{INK}"/>
-<path d="M78 44V60H94" fill="{SOFT}"/>
-<path d="M50 72H82M50 84H84M50 96H76M50 108H80" stroke="{CELL}" stroke-width="3"/>
-<path class="flow" d="M104 80H128" stroke="{MUTED}"/>
-<rect x="134" y="66" width="{hash_w:.1f}" height="28" rx="14" stroke="{RULE}" fill="#16191c"/>
-{text(145, 84.5, "sha256 3f9a…e1c2", 11.5, "mono", INK)}
-<path class="flow" d="M{134 + hash_w + 6:.1f} 80H310" stroke="{MUTED}"/>
-{blocks}
-<path d="M514 81L520 87L531 75" stroke="{INK}" stroke-width="2.4"/>
-{text(524, 122, "VERIFIED", 11, "monob", ACCENT, "middle")}
-{text(316, 146, 'PDA ["proof", signer, hash]', 11, "mono", MUTED)}
+<path d="{diff}" fill="{ACCENT}" fill-opacity=".12"/>
+<path d="M20 {paid}.5H316" stroke="{MUTED}" stroke-dasharray="4 4"/>
+{text(20, paid - 10, "paid 2,499 TL", 10.5, "mono", MUTED)}
+{text(126, 92, "dip, ignored", 10, "mono", MUTED, "middle")}
+<path d="{line}" stroke="{INK}" stroke-width="1.8"/>
+{text(242, 84, "the diff", 11, "mono", ACCENT, "middle")}
+{attest}
+<path d="M216 122V128H292V122" stroke="{MUTED}"/>
+{text(254, 144, "drop held 24 h", 10.5, "mono", MUTED, "middle")}
+<path d="M330.5 0V{PANEL_H}" stroke="{RULE}"/>
+{pipe}
 """
-    css = (".flow{stroke-dasharray:3 3;animation:flow .8s linear infinite}@keyframes flow{to{stroke-dashoffset:-12}}"
-           ".blk{animation:blk 1.6s ease-in-out infinite}@keyframes blk{50%{opacity:.6}}")
-    card("notary", "VIEW 06", "notary/proof", "devnet", "Notary", "06 · On-chain proof",
-         ["Verifiable document proofs for people and AI agents on Solana.",
-          "Anyone can check a proof on-chain, even if the API is down."],
-         ["Solana", "Anchor", "Python", "React"], panel, css)
+    css = ".att{animation:att 1.6s ease-in-out infinite}@keyframes att{50%{opacity:.35}}"
+    card("cashdiff", "VIEW 06", "cashdiff/claim", "devnet", "CashDiff", "06 · Price protection",
+         ["Pays you the difference in USDC on Solana when a price drops",
+          "after you buy. No forms: an agent watches the price for you."],
+         ["Solana", "Anchor", "TypeScript", "Supabase"], panel, css)
 
 
 # ---------------------------------------------------------------- sections
@@ -507,7 +513,7 @@ def toolkit():
 
 if __name__ == "__main__":
     write("header-lidar.svg", header())
-    for build in (seyir, deepderm, turkrag, thermground, skyguard, notary):
+    for build in (seyir, deepderm, turkrag, thermground, skyguard, cashdiff):
         build()
     for number, name in (("01", "WORK"), ("02", "EXPERIENCE"), ("03", "TOOLKIT"), ("04", "ACTIVITY")):
         section(number, name)

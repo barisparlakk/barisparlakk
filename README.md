@@ -21,7 +21,7 @@
 </p>
 <p>
   <a href="https://github.com/barisparlakk/skyguard-edge-detection"><img src="./assets/cards/skyguard-view.svg" width="49%" alt="Skyguard: aerial object detection optimised with TensorRT" /></a>
-  <a href="https://github.com/barisparlakk/Notary"><img src="./assets/cards/notary-view.svg" width="49%" alt="Notary: verifiable document proofs on Solana" /></a>
+  <a href="https://github.com/barisparlakk/Cashdiff"><img src="./assets/cards/cashdiff-view.svg" width="49%" alt="CashDiff: pays you the difference in USDC on Solana when a price drops after you buy" /></a>
 </p>
 
 <a href="https://barisparlak.com/#experience"><img src="./assets/section-experience.svg" width="100%" alt="02 Experience" /></a>
